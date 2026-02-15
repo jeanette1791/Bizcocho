@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<style>
+  :root{
+    --pink:#ff2a7a;
+    --dark:#3b0f1f;
+    --card:#ffffffee;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; min-height:100vh;
+    display:flex; align-items:center; justify-content:center;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial;
+    background: linear-gradient(135deg,#ffd6e7,#ffb3d1);
+    overflow:hidden;
+    transition: background 1s ease, filter .5s ease;
+  }
+  .card{
+    width:min(600px,92vw);
+    background:var(--card);
+    border-radius:26px;
+    padding:26px 20px;
+    text-align:center;
+    box-shadow:0 22px 70px rgba(0,0,0,.25);
+    position:relative;
+  }
+  h1{ margin:0 0 10px; font-size: clamp(22px,4.8vw,30px); }
+  p{ margin:0 0 16px; opacity:.85; }
+  .stage{
+    margin:18px auto 0;
+    height:200px;
+    width:100%;
+    position:relative;
+    border-radius:18px;
+    border:1px dashed rgba(255,42,122,.35);
+    background: rgba(255,255,255,.55);
+    overflow:hidden;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:12px;
+    padding:12px;
+  }
+  button{
+    border:none;
+    border-radius:999px;
+    padding:14px 20px;
+    font-weight:900;
+    font-size:16px;
+    cursor:pointer;
+    color:white;
+    box-shadow:0 10px 24px rgba(0,0,0,.20);
+    transition: transform .12s ease, filter .12s ease, opacity .2s ease;
+    touch-action: manipulation;
+    user-select:none;
+  }
+  button:active{ transform: scale(.98); }
+  #yesBtn{ background: var(--pink); }
+  .noBtn{
+    background: var(--dark);
+    position:absolute;
+    left: 60%;
+    top: 60%;
+    transform: translate(-50%,-50%);
+    will-change: transform, left, top;
+  }
+  .msg{
+    margin-top:16px;
+    font-size: clamp(16px,4vw,20px);
+    font-weight:900;
+    min-height: 28px;
+  }
+  .sub{ margin-top:6px; font-size:12.5px; opacity:.72; }
+
+  .float{
+    position:absolute;
+    font-size:28px;
+    pointer-events:none;
+    filter: drop-shadow(0 10px 18px rgba(0,0,0,.22));
+    animation: floatUp linear forwards;
+    opacity:.95;
+  }
+  @keyframes floatUp{
+    from{ transform: translateY(0) scale(1); opacity:1; }
+    to{ transform: translateY(-820px) scale(2.4); opacity:0; }
+  }
+  .paw{
+    position:absolute; font-size:18px; opacity:.55;
+    pointer-events:none; transform: rotate(-12deg);
+  }
+  .shake{ animation: shake .33s infinite; }
+  @keyframes shake{
+    0%{transform:translate(2px,2px)}
+    25%{transform:translate(-2px,-2px)}
+    50%{transform:translate(2px,-2px)}
+    75%{transform:translate(-2px,2px)}
+    100%{transform:translate(2px,2px)}
+  }
+
+  /* Modal */
+  .overlay{
+    position:fixed; inset:0;
+    background: rgba(0,0,0,.58);
+    display:none;
+    align-items:center; justify-content:center;
+    padding:16px;
+    z-index:50;
+  }
+  .modal{
+    width:min(620px,95vw);
+    background:white;
+    border-radius:22px;
+    padding:18px 16px;
+    text-align:left;
+    box-shadow:0 30px 90px rgba(0,0,0,.35);
+  }
+  .modal h2{ margin:0 0 10px; }
+  .paper{
+    background: #fff7fb;
+    border:1px solid rgba(255,42,122,.25);
+    border-radius:16px;
+    padding:14px;
+    line-height:1.35;
+    font-size:14px;
+    position:relative;
+    overflow:hidden;
+  }
+  .seal{
+    position:absolute;
+    right:12px; bottom:10px;
+    font-size:46px;
+    transform: rotate(-12deg);
+    opacity:.95;
+  }
+  .row{
+    display:flex; gap:10px; flex-wrap:wrap;
+    align-items:center; justify-content:flex-end;
+    margin-top:12px;
+  }
+  .btn2{
+    border-radius:999px;
+    padding:12px 16px;
+    font-weight:900;
+    color:white;
+    border:none;
+    cursor:pointer;
+  }
+  .ok{ background: var(--pink); }
+  .nope{ background: #666; }
+  input{
+    width:100%;
+    padding:12px 12px;
+    border-radius:12px;
+    border:1px solid rgba(0,0,0,.15);
+    margin-top:10px;
+    font-size:14px;
+  }
+  .badge{
+    position:absolute;
+    top:12px; right:14px;
+    font-size:12px;
+    opacity:.72;
+  }
+  .actaTitle{
+    font-weight:1000;
+    letter-spacing:.3px;
+  }
+</style>
+</head>
+
+<body>
+  <div class="card" id="card">
+    <h1>¿Quieres casarte por la ley del país Bizcocho🐈 ? 💍</h1>
+
+    <div class="stage" id="stage">
+      <button id="yesBtn">SÍ 💍</button>
+      <button class="noBtn" id="no1">NO 😾</button>
+      <button class="noBtn" id="no2" style="display:none;">NO 😾</button>
+      <button class="noBtn" id="no3" style="display:none;">NO 😾</button>
+    </div>
+
+    <div class="msg" id="msg"></div>
+  </div>
+
+  <!-- ACTA -->
+  <div class="overlay" id="overlay">
+    <div class="modal">
+      <h2 class="actaTitle">🧾 ACTA OFICIAL DE MATRIMONIO — País Bizcocho🐈</h2>
+      <div class="paper" id="paper">
+        <b>Comparecen:</b> Bizcocho🐈 (Autoridad Suprema) y la persona que tuvo el valor de decir “SÍ” 😹.<br><br>
+        <b>Art. 1:</b> Aceptas amar, respetar y consentir a Myriam y Bizcocho🐈 incluso en épocas de pulgas🐜.<br><br>
+        <b>Art. 2:</b> Todo conflicto se resuelve con: papas a la francesa, besos y pollito cocido🐾.<br><br>
+        <b>Art. 3:</b> Se autoriza una tarjeta de crédito ilimitada 💖💥.<br>
+        <div class="seal">🐾✅</div>
+      </div>
+
+      <label style="display:block;margin-top:10px;font-weight:900;">Firma aquí (nombre o apodo):</label>
+      <input id="sig" placeholder="" />
+
+      <div class="row">
+        <button class="btn2 nope" id="cancel">Me dio miedo 🙈</button>
+        <button class="btn2 ok" id="sign">FIRMAR ✍️💍</button>
+      </div>
+      <div id="signedMsg" style="margin-top:10px;font-weight:1000;color:#ff2a7a;"></div>
+    </div>
+  </div>
+
+<script>
+  const stage = document.getElementById('stage');
+  const card  = document.getElementById('card');
+  const msg   = document.getElementById('msg');
+
+  const yesBtn = document.getElementById('yesBtn');
+  const noBtns = [
+    document.getElementById('no1'),
+    document.getElementById('no2'),
+    document.getElementById('no3')
+  ];
+
+  const overlay = document.getElementById('overlay');
+  const signBtn = document.getElementById('sign');
+  const cancelBtn = document.getElementById('cancel');
+  const sig = document.getElementById('sig');
+  const signedMsg = document.getElementById('signedMsg');
+
+  const rainEmojis = ["🐈","💍","🐜","💖","💕","😹","💘","💥","🎆","✨","🐾","🧾","✅"];
+  let noScale = 1;
+  let clones = 1;
+
+  function clamp(n,min,max){ return Math.max(min, Math.min(max,n)); }
+
+  function randomPos(btn){
+    const s = stage.getBoundingClientRect();
+    const b = btn.getBoundingClientRect();
+    const pad = 8;
+    const maxX = s.width  - b.width  - pad;
+    const maxY = s.height - b.height - pad;
+    const x = Math.random()*clamp(maxX, 30, maxX) + pad;
+    const y = Math.random()*clamp(maxY, 30, maxY) + pad;
+    btn.style.left = x + "px";
+    btn.style.top  = y + "px";
+    btn.style.transform = `translate(0,0) scale(${noScale})`;
+  }
+
+  function dropPaw(btn){
+    const b = btn.getBoundingClientRect();
+    const s = stage.getBoundingClientRect();
+    const p = document.createElement('div');
+    p.className='paw';
+    p.textContent='🐾';
+    p.style.left = (b.left - s.left + (Math.random()*10-5)) + "px";
+    p.style.top  = (b.top  - s.top  + (Math.random()*10-5)) + "px";
+    stage.appendChild(p);
+    setTimeout(()=>p.remove(), 1200);
+  }
+
+  function pointerXY(evt){
+    if (evt.touches && evt.touches[0]) return {x: evt.touches[0].clientX, y: evt.touches[0].clientY};
+    return {x: evt.clientX, y: evt.clientY};
+  }
+
+  function nearBtn(evt, btn){
+    const p = pointerXY(evt);
+    const b = btn.getBoundingClientRect();
+    const bx = b.left + b.width/2;
+    const by = b.top  + b.height/2;
+    const d = Math.hypot(p.x-bx, p.y-by);
+    return d < 95;
+  }
+
+  function maybeClone(){
+    if(clones < 3){
+      clones++;
+      noBtns[clones-1].style.display = "block";
+      randomPos(noBtns[clones-1]);
+    }
+  }
+
+  function teleport(btn){
+    noScale -= 0.10;
+    noScale = clamp(noScale, 0.35, 1);
+    dropPaw(btn);
+    randomPos(btn);
+    // cada huida tiene chance de clonarse
+    if(Math.random() < 0.55) maybeClone();
+  }
+
+  function bindNo(btn){
+    btn.addEventListener('click', (e)=>{ e.preventDefault(); teleport(btn); });
+  }
+  noBtns.forEach(bindNo);
+
+  stage.addEventListener('mousemove', (e)=>{
+    noBtns.filter(b=>b.style.display!=="none").forEach(btn=>{
+      if(nearBtn(e, btn)) teleport(btn);
+    });
+  });
+
+  stage.addEventListener('touchstart', (e)=>{
+    noBtns.filter(b=>b.style.display!=="none").forEach(btn=>{
+      if(nearBtn(e, btn)) teleport(btn);
+    });
+  }, {passive:true});
+
+  stage.addEventListener('touchmove', (e)=>{
+    noBtns.filter(b=>b.style.display!=="none").forEach(btn=>{
+      if(nearBtn(e, btn)) teleport(btn);
+    });
+  }, {passive:true});
+
+  function floatEmojiBurst(count, durationMs){
+    for(let i=0;i<count;i++){
+      setTimeout(()=>{
+        const el = document.createElement('div');
+        el.className='float';
+        el.textContent = rainEmojis[Math.floor(Math.random()*rainEmojis.length)];
+        el.style.left = (Math.random()*window.innerWidth) + "px";
+        el.style.top  = (window.innerHeight - 10) + "px";
+        el.style.animationDuration = (800 + Math.random()*2400) + "ms";
+        document.body.appendChild(el);
+        setTimeout(()=>el.remove(), 3400);
+      }, i*(durationMs/count));
+    }
+  }
+
+  function discoBackground(){
+    const grads = [
+      "linear-gradient(135deg,#ff2a7a,#ffd43b,#40f6ff)",
+      "linear-gradient(135deg,#8b5cf6,#ff2a7a,#ffd43b)",
+      "linear-gradient(135deg,#40f6ff,#ffd43b,#ff2a7a)",
+      "linear-gradient(135deg,#ffd6e7,#ffb3d1)"
+    ];
+    let i=0;
+    const t = setInterval(()=>{
+      document.body.style.background = grads[i % grads.length];
+      i++;
+    }, 650);
+    setTimeout(()=>clearInterval(t), 6000);
+  }
+
+  // Maullido + Marcha nupcial synth
+  function playTone(freq, time, ctx){
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = "triangle";
+    o.frequency.value = freq;
+    g.gain.value = 0.0001;
+    o.connect(g); g.connect(ctx.destination);
+    const now = ctx.currentTime;
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(0.18, now + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + time);
+    o.start(now);
+    o.stop(now + time);
+  }
+
+  function meow(ctx){
+    // mini “miau” descendente
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type="sawtooth";
+    o.connect(g); g.connect(ctx.destination);
+    const now=ctx.currentTime;
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(0.28, now+0.02);
+    o.frequency.setValueAtTime(520, now);
+    o.frequency.exponentialRampToValueAtTime(220, now+0.22);
+    g.gain.exponentialRampToValueAtTime(0.0001, now+0.34);
+    o.start(now); o.stop(now+0.36);
+  }
+
+  function weddingMarch(ctx){
+    // marchita simple (no exacta) para evitar drama legal 😹
+    const notes = [
+      392,392,440,440,392,392,330, // G G A A G G E
+      392,392,440,440,392,392,330, // repite
+      392,392,523,523,494,494,440  // G G C C B B A
+    ];
+    let t = 0;
+    notes.forEach((f, i)=>{
+      setTimeout(()=>playTone(f, 0.18, ctx), t);
+      t += 200;
+    });
+  }
+
+  function countdownThen(fn){
+    let n = 3;
+    msg.textContent = `EN ${n}… 😹💍`;
+    const t = setInterval(()=>{
+      n--;
+      if(n>0) msg.textContent = `EN ${n}… 🐈💥`;
+      else{
+        clearInterval(t);
+        msg.textContent = "¡SIII! (Aunque haya pulgas🐜) 💕";
+        fn();
+      }
+    }, 650);
+  }
+
+  yesBtn.addEventListener('click', ()=>{
+    // desactiva botones durante la locura
+    yesBtn.disabled = true;
+    noBtns.forEach(b=>b.disabled = true);
+
+    countdownThen(()=>{
+      document.body.style.filter = "saturate(1.25)";
+      card.classList.add('shake');
+      discoBackground();
+      floatEmojiBurst(320, 5200);
+
+      // Audio synth (miau + marcha)
+      try{
+        const AC = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AC();
+        meow(ctx);
+        setTimeout(()=>weddingMarch(ctx), 260);
+        setTimeout(()=>ctx.close(), 4500);
+      }catch(e){}
+
+      // abre ACTA
+      setTimeout(()=>{ overlay.style.display='flex'; }, 1300);
+      setTimeout(()=>card.classList.remove('shake'), 6000);
+    });
+  });
+
+  cancelBtn.addEventListener('click', ()=>{
+    signedMsg.textContent = "Bizcocho🐈 sentencia: ‘Reintenta. Con confianza.’ 😾🐾";
+    overlay.style.display='none';
+    yesBtn.disabled = false;
+    noBtns.forEach(b=>b.disabled = false);
+  });
+
+  signBtn.addEventListener('click', ()=>{
+    const name = (sig.value || "Mi amor").trim();
+    signedMsg.textContent = `✅ ACTA FIRMADA por: ${name} ✍️💍  | Sello oficial: 🐾✅`;
+    floatEmojiBurst(220, 3600);
+  });
+
+  // Posiciones iniciales
+  randomPos(noBtns[0]);
+  // Un empujoncito de "no" desde el inicio 😾
+  setTimeout(()=>teleport(noBtns[0]), 900);
+</script>
+</body>
+</html>
